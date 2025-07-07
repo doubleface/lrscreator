@@ -18,8 +18,12 @@
     "build"
   ],
   "scripts": {
+    "start": "node server.js",
     "lint": "eslint --fix .",
     "server": "node server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
   },
   "dependencies": {
     "express": "^5.1.0"
