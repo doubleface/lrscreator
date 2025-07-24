@@ -738,7 +738,35 @@ app.post('/send-verb', (req, res) => {
   }
 })
 
-// Route to export learning traces (GET)
+// Route to export learning traces (GET) - responds to /data/export* with any suffix
+app.get('/data/export/:suffix', (req, res) => {
+  try {
+    // Get all traces from the queue
+    const traces = [...learningTracesQueue]
+
+    // Clear the queue after export
+    learningTracesQueue = []
+
+    res.json({
+      data: traces,
+      exported_count: traces.length,
+      timestamp: new Date().toISOString(),
+      endpoint: req.path, // Include the actual endpoint called for debugging
+      suffix: req.params.suffix // Include the suffix for debugging
+    })
+
+    console.log(`Exported ${traces.length} learning traces via ${req.path}`)
+  } catch (error) {
+    console.error('Error exporting traces:', error)
+    res.status(500).json({
+      error: 'Internal server error',
+      message: error.message,
+      timestamp: new Date().toISOString()
+    })
+  }
+})
+
+// Also keep the original route for /data/export without suffix
 app.get('/data/export', (req, res) => {
   try {
     // Get all traces from the queue
@@ -750,10 +778,11 @@ app.get('/data/export', (req, res) => {
     res.json({
       data: traces,
       exported_count: traces.length,
-      timestamp: new Date().toISOString()
+      timestamp: new Date().toISOString(),
+      endpoint: req.path // Include the actual endpoint called for debugging
     })
 
-    console.log(`Exported ${traces.length} learning traces`)
+    console.log(`Exported ${traces.length} learning traces via ${req.path}`)
   } catch (error) {
     console.error('Error exporting traces:', error)
     res.status(500).json({
